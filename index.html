@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>호두형님 포트폴리오 📊</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, sans-serif;
+            background: #0d1117;
+            min-height: 100vh;
+            color: #e2e8f0;
+            padding: 0 0 5rem;
+        }
+
+        /* ── 레이아웃 ── */
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            padding: 1rem 1rem .5rem;
+            position: sticky;
+            top: 0;
+            background: #0d1117;
+            z-index: 50;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        /* ── 유틸 ── */
+        .flex {
+            display: flex;
+        }
+
+        .flex-between {
+            justify-content: space-between;
+        }
+
+        .flex-center {
+            align-items: center;
+        }
+
+        .gap-1 {
+            gap: .25rem
+        }
+
+        .gap-2 {
+            gap: .5rem
+        }
+
+        .gap-3 {
+            gap: .75rem
+        }
+
+        .text-xs {
+            font-size: .72rem
+        }
+
+        .text-sm {
+            font-size: .82rem
+        }
+
+        .text-base {
+            font-size: .9rem
+        }
+
+        .text-lg {
+            font-size: 1.05rem
+        }
+
+        .text-xl {
+            font-size: 1.25rem
+        }
+
+        .text-2xl {
+            font-size: 1.5rem
+        }
+
+        .text-3xl {
+            font-size: 1.875rem
+        }
+
+        .font-medium {
+            font-weight: 500
+        }
+
+        .font-semibold {
+            font-weight: 600
+        }
+
+        .font-bold {
+            font-weight: 700
+        }
+
+        .text-green {
+            color: #00c470
+        }
+
+        .text-red {
+            color: #ff4d4d
+        }
+
+        .text-slate {
+            color: #64748b
+        }
+
+        .text-blue {
+            color: #60a5fa
+        }
+
+        .mt-1 {
+            margin-top: .25rem
+        }
+
+        .mt-2 {
+            margin-top: .5rem
+        }
+
+        .mt-3 {
+            margin-top: .75rem
+        }
+
+        .mb-1 {
+            margin-bottom: .25rem
+        }
+
+        .mb-2 {
+            margin-bottom: .5rem
+        }
+
+        .mb-3 {
+            margin-bottom: .75rem
+        }
+
+        .pt-3 {
+            padding-top: .75rem
+        }
+
+        .border-t {
+            border-top: 1px solid rgba(255, 255, 255, .07)
+        }
+
+        .text-center {
+            text-align: center
+        }
+
+        .text-right {
+            text-align: right
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: .15rem .45rem;
+            border-radius: .25rem;
+            font-size: .65rem;
+            font-weight: 700;
+        }
+
+        .badge-green {
+            background: rgba(0, 196, 112, .15);
+            color: #00c470;
+        }
+
+        .badge-blue {
+            background: rgba(96, 165, 250, .15);
+            color: #60a5fa;
+        }
+
+        /* ── 카드/섹션 ── */
+        .section {
+            background: #161b22;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 1rem;
+            margin: .5rem .75rem;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1rem;
+        }
+
+        /* ── 총 자산 헤더 ── */
+        .total-card {
+            padding: 1.25rem 1rem .75rem;
+        }
+
+        .total-label {
+            font-size: .72rem;
+            color: #64748b;
+            margin-bottom: .2rem;
+        }
+
+        .total-value {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+
+        .total-sub {
+            font-size: .78rem;
+            color: #64748b;
+            margin-top: .15rem;
+        }
+
+        .profit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            background: rgba(0, 196, 112, .1);
+            color: #00c470;
+            padding: .3rem .6rem;
+            border-radius: .4rem;
+            font-size: .78rem;
+            font-weight: 600;
+            margin-top: .5rem;
+        }
+
+        .profit-badge.neg {
+            background: rgba(255, 77, 77, .1);
+            color: #ff4d4d;
+        }
+
+        /* ── 탭 네비 ── */
+        .tab-nav {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            padding: 0 .75rem;
+        }
+
+        .tab-nav-btn {
+            flex-shrink: 0;
+            padding: .65rem .9rem;
+            font-size: .82rem;
+            font-weight: 500;
+            color: #64748b;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all .2s;
+        }
+
+        .tab-nav-btn.active {
+            color: #fff;
+            border-bottom-color: #3b82f6;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ── 계좌 카드 ── */
+        .account-section {
+            margin: .5rem .75rem;
+            background: #161b22;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .account-summary {
+            padding: .875rem 1rem;
+            cursor: pointer;
+        }
+
+        .account-flag {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .account-expand {
+            transition: transform .3s;
+            color: #475569;
+        }
+
+        .account-expand.open {
+            transform: rotate(180deg);
+        }
+
+        /* ── 계좌 서브탭 ── */
+        .acc-sub-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+            padding: 0 .75rem;
+        }
+
+        .acc-sub-btn {
+            padding: .5rem .8rem;
+            font-size: .78rem;
+            color: #64748b;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            transition: all .2s;
+        }
+
+        .acc-sub-btn.active {
+            color: #fff;
+            border-bottom-color: #3b82f6;
+            font-weight: 600;
+        }
+
+        .acc-tab-content {
+            display: none;
+            padding: .5rem .875rem .875rem;
+        }
+
+        .acc-tab-content.active {
+            display: block;
+        }
+
+        /* ── 종목 리스트 (키움 스타일) ── */
+        .stock-list {}
+
+        .stock-row {
+            display: flex;
+            align-items: center;
+            padding: .7rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            cursor: pointer;
+            transition: background .15s;
+            border-radius: .5rem;
+            margin: 0 -.25rem;
+            padding-left: .25rem;
+            padding-right: .25rem;
+        }
+
+        .stock-row:last-child {
+            border-bottom: none;
+        }
+
+        .stock-row:hover {
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .stock-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .62rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-right: .75rem;
+            letter-spacing: -.02em;
+            line-height: 1;
+        }
+
+        .stock-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .stock-name {
+            font-size: .88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stock-cost-line {
+            font-size: .72rem;
+            color: #64748b;
+            margin-top: .1rem;
+        }
+
+        .stock-price-area {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .stock-curprice {
+            font-size: .9rem;
+            font-weight: 700;
+        }
+
+        .stock-change {
+            font-size: .72rem;
+            font-weight: 600;
+            margin-top: .1rem;
+        }
+
+        /* ── 종목 상세 패널 ── */
+        .stock-detail-panel {
+            background: rgba(0, 0, 0, .3);
+            border-radius: .75rem;
+            padding: .875rem;
+            margin: .2rem 0 .5rem;
+            animation: slideDown .2s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .4rem;
+        }
+
+        .detail-cell {
+            background: rgba(255, 255, 255, .04);
+            border-radius: .5rem;
+            padding: .5rem .65rem;
+        }
+
+        .detail-label {
+            font-size: .64rem;
+            color: #64748b;
+            margin-bottom: .15rem;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+        }
+
+        .detail-value {
+            font-size: .85rem;
+            font-weight: 600;
+        }
+
+        /* ── 현금 행 ── */
+        .cash-row {
+            display: flex;
+            align-items: center;
+            padding: .6rem 0;
+            border-radius: .5rem;
+            margin: 0 -.25rem;
+            padding-left: .25rem;
+            padding-right: .25rem;
+        }
+
+        .cash-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            margin-right: .75rem;
+        }
+
+        /* ── 수익 현황 ── */
+        .profit-time-tabs {
+            display: flex;
+            gap: .3rem;
+            margin-bottom: .75rem;
+            overflow-x: auto;
+            padding-bottom: .15rem;
+        }
+
+        .ptime-btn {
+            flex-shrink: 0;
+            padding: .3rem .65rem;
+            border-radius: .4rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: transparent;
+            color: #64748b;
+            font-size: .72rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all .2s;
+        }
+
+        .ptime-btn.active {
+            background: rgba(59, 130, 246, .2);
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, .4);
+        }
+
+        .profit-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: .55rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .profit-row:last-child {
+            border-bottom: none;
+        }
+
+        /* ── 비중 미니 차트 ── */
+        .alloc-legend {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: wrap;
+            margin-top: .75rem;
+        }
+
+        .alloc-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: .2rem;
+        }
+
+        .alloc-item {
+            display: flex;
+            align-items: flex-start;
+            gap: .4rem;
+        }
+
+        /* ── 시장 탭 ── */
+        .market-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: .7rem .875rem;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .market-row:last-child {
+            border-bottom: none;
+        }
+
+        /* ── 성과 탭 ── */
+        .bench-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .5rem;
+            margin-bottom: .75rem;
+        }
+
+        .bench-card {
+            background: #161b22;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: .75rem;
+            padding: .875rem;
+            text-align: center;
+        }
+
+        .bench-label {
+            font-size: .65rem;
+            color: #64748b;
+            margin-bottom: .35rem;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .bench-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .period-tabs {
+            display: flex;
+            gap: .3rem;
+            margin-bottom: .75rem;
+        }
+
+        .period-btn {
+            padding: .3rem .65rem;
+            border-radius: .4rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: transparent;
+            color: #64748b;
+            font-size: .72rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all .2s;
+        }
+
+        .period-btn.active {
+            background: rgba(59, 130, 246, .2);
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, .4);
+        }
+
+        /* ── 하단 새로고침 버튼 ── */
+        .fixed-bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: .75rem 1rem;
+            background: linear-gradient(to top, #0d1117 60%, transparent);
+        }
+
+        .refresh-btn {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            display: block;
+            padding: .875rem;
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            border-radius: .75rem;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .refresh-btn:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        /* ── 스피너/알림 ── */
+        .notify {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: #10b981;
+            color: #fff;
+            padding: .75rem 1.25rem;
+            border-radius: .5rem;
+            font-size: .85rem;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+        }
+
+        .spin {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, .2);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: _s .7s linear infinite;
+        }
+
+        @keyframes _s {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        canvas {
+            max-height: 230px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- ── 페이지 헤더 ── -->
+        <div class="page-header">
+            <div class="flex flex-between flex-center">
+                <div>
+                    <div class="text-xs text-slate">자산 포트폴리오</div>
+                    <div class="flex flex-center gap-1" style="margin-top:.1rem;">
+                        <div class="text-xs text-slate" id="lastUpdate">로딩 중...</div>
+                        <span id="liveTag" class="hidden badge badge-green" style="font-size:.6rem;">🔴 실시간</span>
+                    </div>
+                </div>
+                <div class="flex flex-center gap-2">
+                    <div class="text-xs text-slate">USD/KRW <span id="fxBadge"
+                            style="color:#e2e8f0;font-weight:600;">₩1,400</span></div>
+                    <button onclick="refreshAll()" id="refreshBtn"
+                        style="background:rgba(255,255,255,.08);border:none;padding:.4rem .7rem;border-radius:.5rem;color:#94a3b8;cursor:pointer;font-size:.8rem;">🔄</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── 총 자산 ── -->
+        <div class="total-card">
+            <div class="total-label">총 자산 (USD 기준)</div>
+            <div class="total-value" id="totalValue">$0</div>
+            <div class="total-sub" id="totalValueKRW">₩0</div>
+            <div id="profitBadge" class="profit-badge">📈 +$0 (0%)</div>
+        </div>
+
+        <!-- ── 메인 차트 ── -->
+        <div class="section" style="padding:.875rem .875rem .25rem;">
+            <div class="flex flex-between flex-center mb-2">
+                <span class="text-xs text-slate font-semibold"
+                    style="text-transform:uppercase;letter-spacing:.05em;">계좌별 비중</span>
+                <span class="text-xs text-slate" id="chartTotalUSD"></span>
+            </div>
+            <canvas id="pieChart" style="max-height:160px;"></canvas>
+        </div>
+
+        <!-- ── 탭 네비 ── -->
+        <div class="tab-nav">
+            <button onclick="switchTab('portfolio',this)" class="tab-nav-btn active">📊 계좌</button>
+            <button onclick="switchTab('performance',this)" class="tab-nav-btn">📈 성과</button>
+            <button onclick="switchTab('market',this)" class="tab-nav-btn">💹 시장</button>
+            <button onclick="switchTab('invest',this)" class="tab-nav-btn">📅 계획</button>
+        </div>
+
+        <!-- ──────── 계좌 탭 ──────── -->
+        <div id="portfolioTab" class="tab-content active">
+            <div style="padding:.5rem .75rem;">
+                <div
+                    style="display:flex;align-items:center;justify-content:space-between;padding:.5rem .875rem;background:#161b22;border:1px solid rgba(255,255,255,.08);border-radius:.75rem;margin-bottom:.25rem;">
+                    <div style="display:flex;align-items:center;gap:.5rem;font-size:.82rem;">🔗 <span>Google
+                            Sheets</span> <span class="badge badge-green">연결됨</span></div>
+                    <button onclick="loadFromAppsScript()"
+                        style="background:#10b981;color:#fff;border:none;padding:.35rem .7rem;border-radius:.5rem;font-size:.78rem;font-weight:600;cursor:pointer;">📥
+                        불러오기</button>
+                </div>
+                <div class="text-xs text-slate" style="padding:.25rem .25rem;">마지막 동기화: <span id="lastSync">아직 없음</span>
+                </div>
+            </div>
+            <div id="accountList"></div>
+        </div>
+
+        <!-- ──────── 성과 탭 ──────── -->
+        <div id="performanceTab" class="tab-content">
+            <div style="padding:.75rem;">
+                <!-- 벤치마크 카드 -->
+                <div class="bench-grid" id="benchmarkCards">
+                    <div class="bench-card">
+                        <div class="bench-label">내 포트폴리오</div>
+                        <div class="bench-value text-green" id="bMyReturn">-</div>
+                        <div class="text-xs text-slate mt-1">전체 매입 대비</div>
+                    </div>
+                    <div class="bench-card">
+                        <div class="bench-label">S&amp;P 500 YTD</div>
+                        <div class="bench-value" id="bSP500">-</div>
+                        <div class="text-xs text-slate mt-1" id="bSP500Sub">연초 대비</div>
+                    </div>
+                    <div class="bench-card">
+                        <div class="bench-label">나스닥 금일</div>
+                        <div class="bench-value" id="bNasdaq">-</div>
+                        <div class="text-xs text-slate mt-1">금일 변동</div>
+                    </div>
+                    <div class="bench-card">
+                        <div class="bench-label">시장 대비</div>
+                        <div class="bench-value" id="bVsMarket">-</div>
+                        <div class="text-xs text-slate mt-1">내 수익 - S&P 500</div>
+                    </div>
+                </div>
+                <!-- 자산 추이 -->
+                <div class="section" style="margin:0 0 .75rem;padding:.875rem;">
+                    <div class="flex flex-between flex-center mb-2">
+                        <span class="text-xs text-slate font-semibold"
+                            style="text-transform:uppercase;letter-spacing:.05em;">자산 추이 vs 원금</span>
+                        <div class="period-tabs" style="margin:0;">
+                            <button class="period-btn active" id="period-1M" onclick="setPeriod('1M',this)">1개월</button>
+                            <button class="period-btn" id="period-3M" onclick="setPeriod('3M',this)">3개월</button>
+                            <button class="period-btn" id="period-ALL" onclick="setPeriod('ALL',this)">전체</button>
+                        </div>
+                    </div>
+                    <div id="historyChartWrap"><canvas id="historyChart"></canvas></div>
+                    <div id="historyEmpty" class="hidden text-center text-slate text-xs" style="padding:1.5rem 0;">📭 매일
+                        앱을 열면 자동 기록 · 현재 <strong id="snapshotCount">0</strong>일 기록됨</div>
+                </div>
+                <!-- 벤치마크 비교 차트 -->
+                <div class="section" style="margin:0 0 .75rem;padding:.875rem;">
+                    <div class="text-xs text-slate font-semibold mb-2"
+                        style="text-transform:uppercase;letter-spacing:.05em;">벤치마크 비교 (시작=100)</div>
+                    <canvas id="benchmarkChart"></canvas>
+                    <div id="benchmarkLoading" class="hidden text-xs text-slate mt-1"
+                        style="display:flex;align-items:center;gap:.4rem;">
+                        <div class="spin"></div>불러오는 중...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ──────── 시장 탭 ──────── -->
+        <div id="marketTab" class="tab-content">
+            <div class="section" style="margin:.75rem;">
+                <div class="market-row" style="padding-top:.875rem;"><span class="text-slate text-xs font-semibold"
+                        style="text-transform:uppercase;">미국 지수</span></div>
+                <div id="marketIndices"></div>
+                <div class="market-row" style="padding:.875rem;border-top:1px solid rgba(255,255,255,.06);">
+                    <span class="text-sm">VIX 공포지수</span>
+                    <div id="vixVal" class="text-right"><span class="font-bold">-</span></div>
+                </div>
+                <div class="market-row" style="padding:.875rem;border-top:1px solid rgba(255,255,255,.06);">
+                    <span class="text-sm">USD / KRW</span>
+                    <span class="font-semibold" id="fxDisplay">₩-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ──────── 투자계획 탭 ──────── -->
+        <div id="investTab" class="tab-content">
+            <div class="section" style="margin:.75rem;padding:.875rem;">
+                <div class="text-sm font-semibold mb-3">2주 자동 기여금</div>
+                <div class="profit-row"><span class="text-sm text-slate">TIAA (급여공제)</span><span
+                        class="font-semibold">$903</span></div>
+                <div class="profit-row"><span class="text-sm text-slate">Chase IRA (자동이체)</span><span
+                        class="font-semibold">$300</span></div>
+                <div class="profit-row pt-3 border-t" style="border-top:1px solid rgba(255,255,255,.08);"><span
+                        class="font-semibold">2주 자동 합계</span><span class="font-bold text-green text-lg">$1,203</span>
+                </div>
+            </div>
+            <div class="section" style="margin:.75rem;padding:.875rem;">
+                <div class="text-sm font-semibold mb-3">📈 연간 예측</div>
+                <div class="profit-row"><span class="text-sm text-slate">자동 기여금 × 26회</span><span
+                        class="font-semibold">$31,278</span></div>
+            </div>
+        </div>
+
+        <div class="fixed-bottom">
+            <button onclick="refreshAll()" class="refresh-btn">🔄 전체 새로고침</button>
+        </div>
+    </div>
+
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCOuzL2aW2lFdbPdH-bXnZl-P4NcvJTH41rILYwl2WstQ0sY8ymvH-mIIY90yycFwo/exec';
+        const PROXY = 'https://corsproxy.io/?url=';
+        const YF_BASE = 'https://query1.finance.yahoo.com/v8/finance/chart/';
+
+        let exchangeRate = 1400;
+        let pieChartInst = null, historyChartInst = null, benchmarkChartInst = null;
+        let currentPeriod = '1M';
+        let sp500History = [];
+
+        let portfolio = {
+            kiwoom: { name: '키움증권', flag: '🇰🇷', color: '#f59e0b', currency: 'KRW', holdings: [] },
+            webull: { name: 'Webull', flag: '🇺🇸', color: '#3b82f6', currency: 'USD', holdings: [] },
+            tiaa: { name: 'TIAA', flag: '🏦', color: '#10b981', currency: 'USD', holdings: [] },
+            chaseIRA: { name: 'Chase IRA', flag: '💰', color: '#8b5cf6', currency: 'USD', holdings: [] },
+        };
+        let marketData = {
+            nasdaq: { name: '나스닥', symbol: '^IXIC', value: 0, change: 0 },
+            dow: { name: '다우존스', symbol: '^DJI', value: 0, change: 0 },
+            sp500: { name: 'S&P 500', symbol: '^GSPC', value: 0, change: 0 },
+            vix: { name: 'VIX', symbol: '^VIX', value: 0, change: 0 },
+        };
+
+        // ── 현금 감지 ──
+        const CASH_NAMES = ['현금', '예수금', 'cma', '증거금', '인출가능', 'cash'];
+        function isCashName(n) { return CASH_NAMES.some(k => n.toLowerCase().includes(k.toLowerCase())); }
+
+        // ── 아바타 색 (이름 해시) ──
+        const AVATAR_COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#a855f7', '#ef4444', '#0ea5e9', '#f97316', '#ec4899'];
+        function nameColor(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) & 0xffffffff; return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length]; }
+        function nameInitials(name) { return name.replace(/[()]/g, '').trim().slice(0, 4); }
+
+        // ── 티커 → 로고 도메인 매핑 (Clearbit 사용) ──
+        const TICKER_LOGOS = {
+            // 빅테크
+            'AAPL': 'apple.com', 'MSFT': 'microsoft.com', 'GOOGL': 'google.com', 'GOOG': 'google.com',
+            'AMZN': 'amazon.com', 'TSLA': 'tesla.com', 'META': 'meta.com', 'NVDA': 'nvidia.com',
+            'NFLX': 'netflix.com', 'DIS': 'disney.com', 'ORCL': 'oracle.com', 'CRM': 'salesforce.com',
+            'AMD': 'amd.com', 'INTC': 'intel.com', 'QCOM': 'qualcomm.com', 'AVGO': 'broadcom.com',
+            // 금융
+            'JPM': 'jpmorgan.com', 'BAC': 'bankofamerica.com', 'WFC': 'wellsfargo.com',
+            'GS': 'goldmansachs.com', 'MS': 'morganstanley.com', 'BRK.B': 'berkshirehathaway.com',
+            // 헬스케어
+            'JNJ': 'jnj.com', 'PFE': 'pfizer.com', 'MRK': 'merck.com', 'ABBV': 'abbvie.com',
+            'UNH': 'unitedhealthgroup.com', 'LLY': 'lilly.com',
+            // 소비재
+            'AMGN': 'amgen.com', 'COST': 'costco.com', 'WMT': 'walmart.com', 'TGT': 'target.com',
+            'MCD': 'mcdonalds.com', 'SBUX': 'starbucks.com', 'NKE': 'nike.com',
+            // ETF
+            'VOO': 'vanguard.com', 'VTI': 'vanguard.com', 'VEA': 'vanguard.com', 'VWO': 'vanguard.com',
+            'BND': 'vanguard.com', 'VGT': 'vanguard.com', 'VIG': 'vanguard.com', 'VXUS': 'vanguard.com',
+            'QQQ': 'invesco.com', 'QQQM': 'invesco.com', 'SPY': 'ssga.com', 'IVV': 'blackrock.com',
+            'IWM': 'blackrock.com', 'GLD': 'spdrgoldshares.com', 'SLV': 'blackrock.com',
+            'SOXX': 'blackrock.com', 'XLK': 'ssga.com', 'XLF': 'ssga.com',
+            // TIAA/연금
+            'VFIAX': 'vanguard.com', 'VTSAX': 'vanguard.com', 'VBTLX': 'vanguard.com',
+            'TIAA': 'tiaa.org', 'CREF': 'tiaa.org',
+        };
+
+        // ── 아바타 HTML 생성 ──
+        // USD 계좌 = 로고 시도 → 없으면 티커텍스트
+        // KRW 계좌 = 컬러 이니셜
+        function getAvatarHtml(name, currency) {
+            const color = nameColor(name);
+            const ticker = name.trim().toUpperCase();
+            const isUSTicker = currency === 'USD' && /^[A-Z]{1,5}(\.[A-Z])?$/.test(ticker);
+            const domain = TICKER_LOGOS[ticker];
+
+            if (domain) {
+                // 로고 이미지 시도, 실패 시 티커 텍스트로 폴백
+                const fallbackStyle = `background:${color};color:#f8fafc;font-size:.65rem;font-weight:800;letter-spacing:-.03em;`;
+                const fallbackContent = isUSTicker ? ticker.slice(0, 5) : nameInitials(name);
+                return `<div class="stock-avatar" style="background:${color}11;overflow:hidden;padding:0;">
+                    <img src="https://logo.clearbit.com/${domain}?size=80"
+                         style="width:100%;height:100%;object-fit:cover;border-radius:50%;"
+                         onerror="this.outerHTML='<span style=\'${fallbackStyle}padding:0 2px;display:flex;align-items:center;justify-content:center;width:100%;height:100%;\'>${fallbackContent}</span>'">
+                </div>`;
+            }
+            if (isUSTicker) {
+                // 로고 없는 미국 주식: 티커를 텍스트로 표시 (흰색 텍스트로 가독성 개선)
+                const fs = ticker.length <= 3 ? '.75rem' : ticker.length <= 4 ? '.65rem' : '.55rem';
+                return `<div class="stock-avatar" style="background:${color};color:#f8fafc;font-size:${fs};font-weight:800;letter-spacing:-.03em;">${ticker.slice(0, 5)}</div>`;
+            }
+            // 한국 주식: 컬러 이니셜 (기존 방식 유지)
+            return `<div class="stock-avatar" style="background:${color}22;color:${color};">${nameInitials(name)}</div>`;
+        }
+
+        // ── 초기화 ──
+        function init() {
+            const saved = localStorage.getItem('portfolio_data');
+            if (saved) { try { const p = JSON.parse(saved); Object.keys(portfolio).forEach(k => { if (p[k]) portfolio[k].holdings = p[k].holdings || p[k]; }); } catch { } }
+            updateDisplay();
+            const autoLoad = localStorage.getItem('auto_loaded');
+            if (!autoLoad) setTimeout(() => loadFromAppsScript(true), 800);
+            else refreshAll();
+        }
+
+        // ── 데이터 로드 ──
+        async function loadFromAppsScript(isAuto = false) {
+            try {
+                if (!isAuto) showNotify('📥 불러오는 중...');
+                const r = await fetch(APPS_SCRIPT_URL);
+                const data = await r.json();
+                parseData(data);
+                localStorage.setItem('portfolio_data', JSON.stringify(portfolio));
+                localStorage.setItem('auto_loaded', 'true');
+                localStorage.setItem('last_sync', data.lastUpdate || new Date().toISOString());
+                saveSnapshot();
+                updateDisplay();
+                updateLastSync();
+                if (!isAuto) showNotify('✅ 완료!');
+                // 시트 로드 후 실시간 가격 자동 갱신
+                fetchLivePrices();
+            } catch (err) {
+                console.error(err);
+                if (!isAuto) showNotify('❌ 불러오기 실패');
+                updateDisplay();
+            }
+        }
+
+        let livePricesLoaded = false;
+
+        function parseData(data) {
+            ['kiwoom', 'webull', 'tiaa', 'chaseIRA'].forEach(key => {
+                if (!data[key]) return;
+                portfolio[key].holdings = data[key].map(item => ({
+                    name: item['종목명'] || item['종목명 (Ticker)'] || item['펀드/자산명'] || '-',
+                    value: parseFloat(item['평가금액'] || 0),
+                    cost: parseFloat(item['매입금액'] || 0),
+                    profit: parseFloat(item['수익'] || 0),
+                    profitPercent: (parseFloat(item['수익률'] || 0)) * 100,
+                    qty: parseFloat(item['수량'] || item['보유수량'] || 0),
+                    avgCost: parseFloat(item['평균매입가'] || item['평균단가'] || 0),
+                    curPrice: parseFloat(item['현재가'] || 0),
+                    isCash: isCashName(item['종목명'] || item['종목명 (Ticker)'] || item['펀드/자산명'] || ''),
+                    // ticker 컬럼이 있으면 사용, USD 계좌는 이름 자체가 티커
+                    ticker: item['ticker'] || item['티커'] || item['종목코드'] || null,
+                }));
+            });
+            if (data.lastUpdate) localStorage.setItem('last_sync', data.lastUpdate);
+        }
+
+        // ── 종목명 → 티커 자동 매핑 (스프레드시트 수정 불필요) ──
+        const NAME_TO_TICKER = {
+            // ── TIAA Vanguard 펀드 ──
+            'Vanguard 500 Index Fund Admiral': 'VFIAX',
+            'Vanguard Total International Stock Index Fund Admiral': 'VTIAX',
+            'Vanguard Extended Market Index Fund Admiral': 'VEXAX',
+            'Vanguard Total Bond Market Index Fund Admiral': 'VBTLX',
+            // ── 키움 한국주식 (네이버 6자리 코드) ──
+            '삼영': '005680',
+            '일진디스플': '020760',
+            '일진디스플레이': '020760',
+            '자화전자': '033240',
+            '두산에너빌리티': '034020',
+            '에스피지': '058610',
+            '에이비엘바이오': '298380',
+            '대덕전자': '353200',
+            '클로봇': '395400',
+            // 신용 종목 (prefix 제거 후 매칭)
+            '신용 삼영': '005680',
+            '신용 두산테스나': '131970',
+            '신용 에이비엘바이오': '298380',
+            '신용 대덕전자': '353200',
+        };
+
+        // ── 유효 티커 결정 ──
+        function effectiveTicker(h, currency) {
+            if (h.isCash) return null;
+            if (h.ticker) return h.ticker;                       // 스프레드시트 ticker 컬럼
+            const mapped = NAME_TO_TICKER[h.name.trim()];        // 자동 매핑
+            if (mapped) return mapped;
+            if (currency === 'USD') {
+                const t = h.name.trim().toUpperCase();
+                if (/^[A-Z]{1,5}(\.B)?$/.test(t)) return t;    // 미국 티커 (AMZN 등)
+            }
+            return null;
+        }
+
+        // ── 실시간 현재가: USD=야후파이낸스 / KRW=네이버금융 ──
+        async function fetchLivePrices() {
+            const usdItems = [], krwItems = [];
+            Object.entries(portfolio).forEach(([key, acc]) => {
+                acc.holdings.forEach(h => {
+                    const tk = effectiveTicker(h, acc.currency);
+                    if (!tk || h.qty <= 0) return;
+                    if (acc.currency === 'KRW' && /^\d{6}$/.test(tk))
+                        krwItems.push({ h, tk });   // 6자리 코드 → 네이버
+                    else
+                        usdItems.push({ h, tk });   // 알파벳 티커 → 야후
+                });
+            });
+
+            // ── 야후파이낸스 v8/chart (USD) ──
+            const tryYF = async sym => {
+                const url = `${YF_BASE}${encodeURIComponent(sym)}?interval=1d&range=1d`;
+                try { const r = await fetch(PROXY + encodeURIComponent(url)); if (r.ok) return r.json(); } catch { }
+                try { const r = await fetch(url); if (r.ok) return r.json(); } catch { }
+                return null;
+            };
+
+            // ── 네이버 모바일 API (KRW) ──
+            // 여러 CORS 프록시 시도 (corsproxy.io 403 대비)
+            const tryNaver = async code => {
+                const naverUrl = `https://m.stock.naver.com/api/stock/${code}/basic`;
+                const proxies = [
+                    url => PROXY + encodeURIComponent(url),
+                    url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+                ];
+                for (const mkUrl of proxies) {
+                    try {
+                        const r = await fetch(mkUrl(naverUrl));
+                        if (!r.ok) continue;
+                        const d = await r.json();
+                        const ps = d.closePrice || d.stockEndPrice || '';
+                        const price = parseInt(ps.replace(/,/g, ''), 10);
+                        if (!isNaN(price)) return price;
+                    } catch { continue; }
+                }
+                // 최후 시도: 직접 요청 (같은 도메인이면 동작 가능)
+                try {
+                    const r = await fetch(naverUrl);
+                    if (!r.ok) return null;
+                    const d = await r.json();
+                    const ps = d.closePrice || d.stockEndPrice || '';
+                    const price = parseInt(ps.replace(/,/g, ''), 10);
+                    return isNaN(price) ? null : price;
+                } catch { return null; }
+            };
+
+            // 병렬 요청
+            const usdTickers = [...new Set(usdItems.map(x => x.tk))];
+            const krwCodes = [...new Set(krwItems.map(x => x.tk))];
+            const [yfdRes, naverRes] = await Promise.all([
+                Promise.all(usdTickers.map(async tk => ({ tk, price: (await tryYF(tk))?.chart?.result?.[0]?.meta?.regularMarketPrice || null }))),
+                Promise.all(krwCodes.map(async tk => ({ tk, price: await tryNaver(tk) })))
+            ]);
+
+            const quotes = {};
+            [...yfdRes, ...naverRes].forEach(({ tk, price }) => { if (price) quotes[tk] = price; });
+            if (!Object.keys(quotes).length) return;
+
+            [...usdItems, ...krwItems].forEach(({ h, tk }) => {
+                const price = quotes[tk];
+                if (!price) return;
+                h.curPrice = price;
+                h.value = price * h.qty;
+                h.profit = h.value - h.cost;
+                h.profitPercent = h.cost > 0 ? (h.profit / h.cost) * 100 : 0;
+            });
+
+            livePricesLoaded = true;
+            updateDisplay();
+            document.getElementById('liveTag').classList.remove('hidden');
+            console.log(`✅ 실시간 YF:${yfdRes.filter(x => x.price).length} / 네이버:${naverRes.filter(x => x.price).length} 종목`);
+        }
+
+        // ── 스냅샷 ──
+        function saveSnapshot() {
+            const { totalValue, totalCost } = calcTotal();
+            if (!totalValue) return;
+            const today = new Date().toISOString().split('T')[0];
+            let hist = JSON.parse(localStorage.getItem('portfolio_history') || '[]');
+            const idx = hist.findIndex(h => h.date === today);
+            const snap = { date: today, value: totalValue, cost: totalCost };
+            if (idx >= 0) hist[idx] = snap; else hist.push(snap);
+            hist.sort((a, b) => a.date.localeCompare(b.date));
+            if (hist.length > 365) hist = hist.slice(-365);
+            localStorage.setItem('portfolio_history', JSON.stringify(hist));
+        }
+        function getHistory(period) {
+            const all = JSON.parse(localStorage.getItem('portfolio_history') || '[]');
+            if (!all.length) return all;
+            const now = new Date();
+            if (period === '1M') { const c = new Date(now); c.setMonth(c.getMonth() - 1); return all.filter(h => h.date >= c.toISOString().split('T')[0]); }
+            if (period === '3M') { const c = new Date(now); c.setMonth(c.getMonth() - 3); return all.filter(h => h.date >= c.toISOString().split('T')[0]); }
+            return all;
+        }
+
+        // ── 통화 헬퍼 ──
+        function toUSD(v, cur) { return cur === 'KRW' ? v / exchangeRate : v; }
+        function fmtMoney(n, cur) {
+            if (cur === 'KRW') return '₩' + Math.abs(n).toLocaleString('ko-KR', { maximumFractionDigits: 0 });
+            return '$' + fmt(Math.abs(n));
+        }
+
+        // ── 합계 ──
+        function calcTotal() {
+            let totalValue = 0, totalCost = 0, totalProfit = 0;
+            Object.values(portfolio).forEach(a => a.holdings.forEach(h => {
+                totalValue += toUSD(h.value, a.currency);
+                totalCost += toUSD(h.cost, a.currency);
+                totalProfit += toUSD(h.profit, a.currency);
+            }));
+            return { totalValue, totalCost, totalProfit, profitPercent: totalCost > 0 ? (totalProfit / totalCost) * 100 : 0 };
+        }
+
+        // ── S&P 500 히스토리 ──
+        async function fetchSP500History() {
+            try {
+                const r = await fetch(PROXY + encodeURIComponent(`${YF_BASE}^GSPC?interval=1d&range=1y`));
+                if (!r.ok) return;
+                const d = await r.json();
+                const res = d?.chart?.result?.[0];
+                if (!res) return;
+                sp500History = res.timestamp.map((ts, i) => ({
+                    date: new Date(ts * 1000).toISOString().split('T')[0],
+                    close: res.indicators.quote[0].close[i]
+                })).filter(x => x.close != null);
+            } catch { }
+        }
+
+        // ── 전체 새로고침 ──
+        async function refreshAll() {
+            const btn = document.getElementById('refreshBtn');
+            btn.textContent = '⏳';
+            await Promise.all([fetchExchangeRate(), fetchMarketData(), fetchSP500History(), loadFromAppsScript(true)]);
+            // loadFromAppsScript 내에서 fetchLivePrices()가 호출되므로 여기서는 생략
+            btn.textContent = '🔄';
+            document.getElementById('lastUpdate').textContent = '업데이트: ' + new Date().toLocaleTimeString('ko-KR');
+            updateBenchmarkCards();
+        }
+
+        async function fetchExchangeRate() {
+            try { const r = await fetch('https://api.exchangerate-api.com/v4/latest/USD'); exchangeRate = (await r.json()).rates.KRW; } catch { }
+        }
+        async function fetchMarketData() {
+            const syms = ['^IXIC', '^DJI', '^GSPC', '^VIX'];
+            const tryF = async s => {
+                const url = `${YF_BASE}${encodeURIComponent(s)}?interval=1d&range=2d`;
+                try { const r = await fetch(PROXY + encodeURIComponent(url)); if (r.ok) return r.json(); } catch { }
+                try { const r = await fetch(url); if (r.ok) return r.json(); } catch { }
+                return null;
+            };
+            for (const s of syms) {
+                const d = await tryF(s);
+                if (d?.chart?.result?.[0]) {
+                    const m = d.chart.result[0].meta;
+                    const cur = m.regularMarketPrice, prev = m.chartPreviousClose || m.previousClose || cur;
+                    const chg = prev ? ((cur - prev) / prev) * 100 : 0;
+                    if (s === '^IXIC') { marketData.nasdaq.value = cur; marketData.nasdaq.change = chg; }
+                    if (s === '^DJI') { marketData.dow.value = cur; marketData.dow.change = chg; }
+                    if (s === '^GSPC') { marketData.sp500.value = cur; marketData.sp500.change = chg; }
+                    if (s === '^VIX') { marketData.vix.value = cur; marketData.vix.change = chg; }
+                }
+            }
+            updateMarketDisplay();
+        }
+
+        // ── 렌더: 디스플레이 ──
+        function updateDisplay() {
+            const { totalValue, totalProfit, profitPercent } = calcTotal();
+            const fx = exchangeRate;
+            document.getElementById('fxBadge').textContent = '₩' + fx.toLocaleString('ko-KR', { maximumFractionDigits: 0 });
+            document.getElementById('fxDisplay').textContent = '₩' + fx.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+            document.getElementById('totalValue').textContent = '$' + fmt(totalValue);
+            document.getElementById('totalValueKRW').textContent = '₩' + (totalValue * fx).toLocaleString('ko-KR', { maximumFractionDigits: 0 });
+            document.getElementById('chartTotalUSD').textContent = '$' + fmt(totalValue);
+            const pb = document.getElementById('profitBadge');
+            const isPlus = totalProfit >= 0;
+            pb.textContent = `${isPlus ? '📈' : '📉'} ${isPlus ? '+' : ''}$${fmt(Math.abs(totalProfit))} (${isPlus ? '+' : ''}${profitPercent.toFixed(2)}%)`;
+            pb.className = 'profit-badge' + (isPlus ? '' : ' neg');
+            updatePieChart(); updateAccountList(); updateLastSync();
+        }
+
+        function updatePieChart() {
+            const labels = Object.values(portfolio).map(a => a.name);
+            const values = Object.values(portfolio).map(a => toUSD(a.holdings.reduce((s, h) => s + h.value, 0), a.currency));
+            const colors = Object.values(portfolio).map(a => a.color);
+            const total = values.reduce((a, b) => a + b, 0);
+            if (pieChartInst) pieChartInst.destroy();
+            pieChartInst = new Chart(document.getElementById('pieChart').getContext('2d'), {
+                type: 'doughnut',
+                data: { labels, datasets: [{ data: values, backgroundColor: colors, borderColor: 'rgba(0,0,0,.4)', borderWidth: 2, hoverOffset: 4 }] },
+                options: {
+                    responsive: true, cutout: '68%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#64748b', font: { size: 10 }, boxWidth: 10, padding: 12 } },
+                        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: $${fmt(ctx.raw)} (${((ctx.raw / total) * 100).toFixed(1)}%)` } }
+                    }
+                }
+            });
+        }
+
+        // ── 렌더: 계좌 리스트 ──
+        function updateAccountList() {
+            const { totalValue } = calcTotal();
+            const el = document.getElementById('accountList');
+            const hasData = Object.values(portfolio).some(a => a.holdings.length > 0);
+            if (!hasData) {
+                el.innerHTML = `<div style="text-align:center;padding:2rem;color:#64748b;">
+            <div style="font-size:2.5rem;margin-bottom:.75rem;">📭</div>
+            <div class="text-sm">데이터를 불러오세요</div>
+            <button onclick="loadFromAppsScript()" style="margin-top:.75rem;background:#10b981;color:#fff;border:none;padding:.5rem 1rem;border-radius:.5rem;cursor:pointer;font-size:.82rem;">📥 수동 불러오기</button>
+        </div>`;
+                return;
+            }
+            el.innerHTML = Object.entries(portfolio).map(([key, acc]) => {
+                if (!acc.holdings.length) return '';
+                const cur = acc.currency;
+                const cashItems = acc.holdings.filter(h => h.isCash);
+                const stockItems = acc.holdings.filter(h => !h.isCash);
+                const total = acc.holdings.reduce((s, h) => s + h.value, 0);
+                const profit = stockItems.reduce((s, h) => s + h.profit, 0);
+                const cost = stockItems.reduce((s, h) => s + h.cost, 0);
+                const pct = cost > 0 ? (profit / cost) * 100 : 0;
+                const totalUSD = toUSD(total, cur);
+                const alloc = totalValue > 0 ? (totalUSD / totalValue) * 100 : 0;
+                const isPlus = profit >= 0;
+
+                // 총액 표시
+                const totalDisp = cur === 'KRW'
+                    ? `₩${total.toLocaleString('ko-KR', { maximumFractionDigits: 0 })}`
+                    : `$${fmt(total)}`;
+                const totalSub = cur === 'KRW'
+                    ? `≈$${fmt(totalUSD)}`
+                    : `₩${(total * exchangeRate).toLocaleString('ko-KR', { maximumFractionDigits: 0 })}`;
+
+                const profitText = cur === 'KRW'
+                    ? `${isPlus ? '+' : '-'}₩${Math.abs(profit).toLocaleString('ko-KR', { maximumFractionDigits: 0 })} (${isPlus ? '+' : ''}${pct.toFixed(2)}%)`
+                    : `${isPlus ? '+' : ''}$${fmt(Math.abs(profit))} (${isPlus ? '+' : ''}${pct.toFixed(2)}%)`;
+
+                // ── 투자 탭: 종목 리스트 ──
+                const stockRows = stockItems.map((h, i) => {
+                    const hPlus = h.profitPercent >= 0;
+                    const costLine = h.avgCost > 0
+                        ? `${fmtMoney(h.avgCost, cur)}`
+                        : (h.cost > 0 && h.qty > 0 ? `매입 ${fmtMoney(h.cost / h.qty, cur)}` : (h.cost > 0 ? `매입 ${fmtMoney(h.cost, cur)}` : ''));
+                    const priceDisp = h.curPrice > 0 ? fmtMoney(h.curPrice, cur) : fmtMoney(h.value, cur);
+                    const initials = nameInitials(h.name);
+                    const color = nameColor(h.name);
+                    return `
+            <div class="stock-row" onclick="toggleStockDetail('${key}',${i})">
+                ${getAvatarHtml(h.name, cur)}
+                <div class="stock-info">
+                    <div class="stock-name">${h.name}</div>
+                    <div class="stock-cost-line">${costLine || '—'}</div>
+                </div>
+                <div class="stock-price-area">
+                    <div class="stock-curprice">${priceDisp}</div>
+                    <div class="stock-change ${hPlus ? 'text-green' : 'text-red'}">${hPlus ? '+' : ''}${h.profitPercent.toFixed(2)}%</div>
+                </div>
+            </div>
+            <div class="stock-detail-panel hidden" id="detail-${key}-${i}">
+                <div class="detail-grid">
+                    <div class="detail-cell"><div class="detail-label">매입금액</div><div class="detail-value">${fmtMoney(h.cost, cur)}</div></div>
+                    <div class="detail-cell"><div class="detail-label">평가금액</div><div class="detail-value">${fmtMoney(h.value, cur)}</div></div>
+                    ${h.qty > 0 ? `<div class="detail-cell"><div class="detail-label">보유주수</div><div class="detail-value">${h.qty.toLocaleString()}주</div></div>` : ''}
+                    ${h.avgCost > 0 ? `<div class="detail-cell"><div class="detail-label">평균매입가</div><div class="detail-value">${fmtMoney(h.avgCost, cur)}</div></div>` : ''}
+                    ${h.curPrice > 0 ? `<div class="detail-cell"><div class="detail-label">현재가</div><div class="detail-value">${fmtMoney(h.curPrice, cur)}</div></div>` : ''}
+                    <div class="detail-cell" style="grid-column:${(h.qty > 0 || h.avgCost > 0 || h.curPrice > 0) ? 'auto' : '1/-1'}"><div class="detail-label">손익</div><div class="detail-value ${isPlus ? 'text-green' : 'text-red'}">${isPlus ? '+' : ''}${fmtMoney(h.profit, cur)} (${isPlus ? '+' : ''}${h.profitPercent.toFixed(2)}%)</div></div>
+                </div>
+            </div>`;
+                }).join('');
+
+                // 현금 행
+                const cashRow = cashItems.map(c => {
+                    const usdEq = cur === 'KRW' ? ` <span class="text-slate text-xs">(≈$${fmt(toUSD(c.value, 'KRW'))})</span>` : '';
+                    return `
+            <div class="cash-row">
+                <div class="cash-avatar">💵</div>
+                <div class="stock-info"><div class="stock-name">${c.name}</div><div class="stock-cost-line">예수금</div></div>
+                <div class="text-right"><div class="stock-curprice text-green">${fmtMoney(c.value, cur)}${usdEq}</div></div>
+            </div>`;
+                }).join('');
+
+                // 수익 탭
+                const profitTab = `
+        <div>
+            <div class="profit-time-tabs">
+                <button class="ptime-btn active" onclick="setProfitPeriod(this)">총</button>
+                <button class="ptime-btn" onclick="setProfitPeriod(this)">오늘</button>
+                <button class="ptime-btn" onclick="setProfitPeriod(this)">이번달</button>
+                <button class="ptime-btn" onclick="setProfitPeriod(this)">올해</button>
+            </div>
+            <div class="profit-row"><span class="text-sm text-slate">평가수익</span><span class="font-semibold ${isPlus ? 'text-green' : 'text-red'}">${profitText}</span></div>
+            <div class="profit-row"><span class="text-sm text-slate">실현수익</span><span class="text-slate text-sm">—</span></div>
+            <div class="profit-row"><span class="text-sm text-slate">배당금</span><span class="text-slate text-sm">—</span></div>
+            <div class="profit-row"><span class="text-sm font-semibold">합계</span><span class="font-bold ${isPlus ? 'text-green' : 'text-red'}">${profitText}</span></div>
+        </div>`;
+
+                // 비중 탭 (주식 vs 현금)
+                const stockTotal = stockItems.reduce((s, h) => s + h.value, 0);
+                const cashTotal = cashItems.reduce((s, h) => s + h.value, 0);
+                const grandTotal = stockTotal + cashTotal;
+                const stockPct = grandTotal > 0 ? (stockTotal / grandTotal) * 100 : 0;
+                const cashPct = grandTotal > 0 ? (cashTotal / grandTotal) * 100 : 0;
+                const allocTab = `
+        <div>
+            <canvas id="alloc-${key}" style="max-height:140px;margin:0 auto;display:block;"></canvas>
+            <div class="alloc-legend mt-3">
+                <div class="alloc-item"><div class="alloc-dot" style="background:#3b82f6;"></div><div><div class="text-xs text-slate">주식</div><div class="text-sm font-semibold">${stockPct.toFixed(2)}%</div></div></div>
+                ${cashItems.length ? `<div class="alloc-item"><div class="alloc-dot" style="background:#10b981;"></div><div><div class="text-xs text-slate">현금</div><div class="text-sm font-semibold">${cashPct.toFixed(2)}%</div></div></div>` : ''}
+            </div>
+        </div>`;
+
+                return `
+        <div class="account-section">
+            <div class="account-summary" onclick="toggleAccount('${key}')">
+                <div class="flex flex-between flex-center">
+                    <div class="flex flex-center gap-2">
+                        <div class="account-flag">${acc.flag}</div>
+                        <div>
+                            <div class="text-sm font-bold">${acc.name}</div>
+                            <div class="text-xs text-slate">${alloc.toFixed(1)}% · ${stockItems.length}종목${cashItems.length ? ` · 현금${cashItems.length}` : ''}</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-center gap-2">
+                        <div class="text-right">
+                            <div class="font-bold">${totalDisp}</div>
+                            <div class="text-xs text-slate">${totalSub}</div>
+                        </div>
+                        <span class="account-expand" id="exp-${key}">▼</span>
+                    </div>
+                </div>
+                <div style="margin-top:.5rem;font-size:.75rem;color:${isPlus ? '#00c470' : '#ff4d4d'};">${profitText}</div>
+            </div>
+            <div class="hidden" id="body-${key}">
+                <div class="acc-sub-tabs">
+                    <button class="acc-sub-btn active" onclick="switchAccTab('${key}','invest',this)">투자</button>
+                    <button class="acc-sub-btn" onclick="switchAccTab('${key}','profit',this)">수익</button>
+                    <button class="acc-sub-btn" onclick="switchAccTab('${key}','alloc',this)">비중</button>
+                </div>
+                <div class="acc-tab-content active" id="acc-invest-${key}">
+                    <div class="stock-list">${cashRow}${stockRows}</div>
+                </div>
+                <div class="acc-tab-content" id="acc-profit-${key}">${profitTab}</div>
+                <div class="acc-tab-content" id="acc-alloc-${key}">${allocTab}</div>
+            </div>
+        </div>`;
+            }).filter(Boolean).join('');
+
+            // 비중 미니 도넛 렌더
+            Object.entries(portfolio).forEach(([key, acc]) => {
+                const stockTotal = acc.holdings.filter(h => !h.isCash).reduce((s, h) => s + h.value, 0);
+                const cashTotal = acc.holdings.filter(h => h.isCash).reduce((s, h) => s + h.value, 0);
+                const canv = document.getElementById(`alloc-${key}`);
+                if (!canv) return;
+                new Chart(canv.getContext('2d'), {
+                    type: 'doughnut',
+                    data: { labels: ['주식', '현금'], datasets: [{ data: [stockTotal, cashTotal], backgroundColor: ['#3b82f6', '#10b981'], borderColor: 'rgba(0,0,0,.4)', borderWidth: 2 }] },
+                    options: { responsive: true, cutout: '65%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${(ctx.parsed / (stockTotal + cashTotal) * 100).toFixed(1)}%` } } } }
+                });
+            });
+        }
+
+        function toggleAccount(key) {
+            const body = document.getElementById('body-' + key);
+            const exp = document.getElementById('exp-' + key);
+            const open = body.classList.toggle('hidden');
+            if (exp) exp.classList.toggle('open', !open);
+            // 열릴 때 body 안에 있으면 열린 상태
+            exp.style.transform = !open ? 'rotate(180deg)' : '';
+        }
+
+        function toggleStockDetail(key, i) {
+            const panel = document.getElementById(`detail-${key}-${i}`);
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function switchAccTab(key, tab, btn) {
+            document.querySelectorAll(`#body-${key} .acc-sub-btn`).forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            ['invest', 'profit', 'alloc'].forEach(t => {
+                document.getElementById(`acc-${t}-${key}`)?.classList.toggle('active', t === tab);
+            });
+        }
+
+        function setProfitPeriod(btn) {
+            btn.closest('.acc-tab-content').querySelectorAll('.ptime-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // ── 시장 탭 ──
+        function updateMarketDisplay() {
+            document.getElementById('marketIndices').innerHTML = ['nasdaq', 'dow', 'sp500'].map(k => {
+                const d = marketData[k];
+                const c = d.change >= 0 ? 'text-green' : 'text-red';
+                return `<div class="market-row">
+            <span class="text-sm">${d.name}</span>
+            <div class="text-right"><div class="font-semibold">${d.value.toLocaleString()}</div><div class="text-xs ${c}">${d.change >= 0 ? '+' : ''}${d.change.toFixed(2)}%</div></div>
+        </div>`;
+            }).join('');
+            const vix = marketData.vix;
+            const vc = vix.value < 15 ? 'text-green' : vix.value < 20 ? 'text-slate' : vix.value < 30 ? 'text-red' : 'text-red';
+            const lvl = vix.value < 15 ? '안정' : vix.value < 20 ? '보통' : vix.value < 30 ? '주의' : '공포';
+            document.getElementById('vixVal').innerHTML = `<span class="font-bold ${vc}">${vix.value.toFixed(2)}</span> <span class="text-xs text-slate">(${lvl}) ${vix.change >= 0 ? '+' : ''}${vix.change.toFixed(2)}%</span>`;
+            document.getElementById('fxDisplay').textContent = '₩' + exchangeRate.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+        }
+
+        // ── 성과 탭 ──
+        function updateBenchmarkCards() {
+            const { totalCost, totalProfit } = calcTotal();
+            const myReturn = totalCost > 0 ? (totalProfit / totalCost) * 100 : 0;
+            const el = id => document.getElementById(id);
+            el('bMyReturn').textContent = fmtPct(myReturn);
+            el('bMyReturn').className = `bench-value ${myReturn >= 0 ? 'text-green' : 'text-red'}`;
+            const ytd = calcYTDReturn(sp500History);
+            if (ytd !== null) { el('bSP500').textContent = fmtPct(ytd); el('bSP500').className = `bench-value ${ytd >= 0 ? 'text-green' : 'text-red'}`; }
+            else el('bSP500').textContent = '-';
+            const nc = marketData.nasdaq.change;
+            el('bNasdaq').textContent = nc ? fmtPct(nc) : '-';
+            el('bNasdaq').className = `bench-value ${nc >= 0 ? 'text-green' : 'text-red'}`;
+            if (ytd !== null) { const d = myReturn - ytd; el('bVsMarket').textContent = fmtPct(d); el('bVsMarket').className = `bench-value ${d >= 0 ? 'text-green' : 'text-red'}`; }
+            else el('bVsMarket').textContent = '-';
+            renderHistoryChart(); renderBenchmarkChart();
+        }
+
+        function calcYTDReturn(hist) {
+            if (!hist.length) return null;
+            const yr = new Date().getFullYear();
+            const ytd = hist.filter(h => h.date.startsWith(`${yr}-`));
+            if (ytd.length < 2) return null;
+            return ((ytd[ytd.length - 1].close - ytd[0].close) / ytd[0].close) * 100;
+        }
+
+        function renderHistoryChart() {
+            const history = getHistory(currentPeriod);
+            const count = JSON.parse(localStorage.getItem('portfolio_history') || '[]').length;
+            document.getElementById('snapshotCount').textContent = count;
+            if (history.length < 2) {
+                document.getElementById('historyChartWrap').classList.add('hidden');
+                document.getElementById('historyEmpty').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('historyChartWrap').classList.remove('hidden');
+            document.getElementById('historyEmpty').classList.add('hidden');
+            if (historyChartInst) historyChartInst.destroy();
+            const ctx = document.getElementById('historyChart').getContext('2d');
+            const labels = history.map(h => h.date.slice(5));
+            const values = history.map(h => h.value);
+            const costs = history.map(h => h.cost || 0);
+            const g1 = ctx.createLinearGradient(0, 0, 0, 230); g1.addColorStop(0, 'rgba(96,165,250,.3)'); g1.addColorStop(1, 'rgba(96,165,250,0)');
+            historyChartInst = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels, datasets: [
+                        { label: '자산', data: values, borderColor: '#60a5fa', backgroundColor: g1, fill: true, tension: .35, pointRadius: 0, pointHoverRadius: 4 },
+                        { label: '원금', data: costs, borderColor: '#475569', backgroundColor: 'transparent', fill: false, tension: .35, pointRadius: 0, borderDash: [4, 3] },
+                    ]
+                },
+                options: {
+                    responsive: true, interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { labels: { color: '#64748b', boxWidth: 12, font: { size: 10 } } },
+                        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: $${fmt(ctx.raw)}` } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#475569', maxTicksLimit: 7, font: { size: 9 } }, grid: { color: 'rgba(255,255,255,.03)' } },
+                        y: { ticks: { color: '#475569', callback: v => '$' + fmt(v), font: { size: 9 } }, grid: { color: 'rgba(255,255,255,.05)' } }
+                    }
+                }
+            });
+        }
+
+        function renderBenchmarkChart() {
+            const history = getHistory(currentPeriod);
+            if (history.length < 2 || !sp500History.length) return;
+            const startDate = history[0].date, endDate = history[history.length - 1].date;
+            const sp = sp500History.filter(h => h.date >= startDate && h.date <= endDate);
+            if (sp.length < 2) return;
+            const myBase = history[0].value, spBase = sp[0].close;
+            const labels = sp.map(s => s.date.slice(5));
+            const myNorm = sp.map(s => { const n = history.reduce((p, c) => Math.abs(c.date.localeCompare(s.date)) < Math.abs(p.date.localeCompare(s.date)) ? c : p); return (n.value / myBase) * 100; });
+            const spNorm = sp.map(s => (s.close / spBase) * 100);
+            if (benchmarkChartInst) benchmarkChartInst.destroy();
+            const ctx2 = document.getElementById('benchmarkChart').getContext('2d');
+            benchmarkChartInst = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels, datasets: [
+                        { label: '내 포트폴리오', data: myNorm, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.07)', fill: true, tension: .3, pointRadius: 0 },
+                        { label: 'S&P 500', data: spNorm, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.05)', fill: true, tension: .3, pointRadius: 0, borderDash: [4, 3] },
+                    ]
+                },
+                options: {
+                    responsive: true, interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { labels: { color: '#64748b', boxWidth: 12, font: { size: 10 } } } },
+                    scales: {
+                        x: { ticks: { color: '#475569', maxTicksLimit: 7, font: { size: 9 } }, grid: { color: 'rgba(255,255,255,.03)' } },
+                        y: { ticks: { color: '#475569', callback: v => v.toFixed(0), font: { size: 9 } }, grid: { color: 'rgba(255,255,255,.05)' } }
+                    }
+                }
+            });
+        }
+
+        function setPeriod(p, btn) {
+            currentPeriod = p;
+            document.querySelectorAll('[id^="period-"]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderHistoryChart(); renderBenchmarkChart();
+        }
+
+        function switchTab(name, btn) {
+            document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(name + 'Tab').classList.add('active');
+            if (name === 'market') { updateMarketDisplay(); fetchMarketData(); }
+            if (name === 'performance') {
+                updateBenchmarkCards();
+                if (!sp500History.length) {
+                    document.getElementById('benchmarkLoading').classList.remove('hidden');
+                    fetchSP500History().then(() => { document.getElementById('benchmarkLoading').classList.add('hidden'); renderBenchmarkChart(); updateBenchmarkCards(); });
+                }
+            }
+        }
+
+        function updateLastSync() {
+            const t = localStorage.getItem('last_sync');
+            if (t) document.getElementById('lastSync').textContent = new Date(t).toLocaleString('ko-KR');
+        }
+
+        function showNotify(msg) {
+            const n = document.createElement('div'); n.className = 'notify'; n.textContent = msg;
+            document.body.appendChild(n); setTimeout(() => n.remove(), 2500);
+        }
+
+        function fmt(n) { return Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
+        function fmtPct(n) { return (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
